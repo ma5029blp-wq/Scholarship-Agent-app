@@ -1,0 +1,6 @@
+{
+  "name": "Personal AI MCP Studio",
+  "description": "Interactive developer studio for a Personal AI Assistant powered by an n8n AI Agent, MCP Client, and n8n MCP Server with Gmail, Drive, Tavily, Calculator, Sheets, Calendar, and Code tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

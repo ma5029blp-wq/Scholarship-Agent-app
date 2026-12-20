@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy-rail: #0F172A;
+  --color-navy-elevated: #1E293B;
+  --color-canvas: #F8FAFC;
+  --color-teal-accent: #0D9488;
+  --color-teal-bright: #14B8A6;
+}
+
+@layer base {
+  html {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    overflow: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0D9488;
+    outline-offset: 2px;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft fade-up for messages and modals */
+@keyframes nav-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-nav-fade {
+  animation: nav-fade-up 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes typing-pulse {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.sn-dot {
+  animation: typing-pulse 1.15s ease-in-out infinite;
+}
+.sn-dot-2 { animation-delay: 150ms; }
+.sn-dot-3 { animation-delay: 300ms; }
+
+/* Scrollbars */
+.sn-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sn-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sn-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.16);
+  border-radius: 9999px;
+}
+.sn-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.sn-scroll-dark::-webkit-scrollbar {
+  width: 5px;
+}
+.sn-scroll-dark::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sn-scroll-dark::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
