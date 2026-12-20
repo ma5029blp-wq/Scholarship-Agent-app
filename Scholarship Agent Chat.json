@@ -1,0 +1,213 @@
+{
+  "name": "Scholarship Agent Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "24da93ad-bed6-4a21-ac2d-12b94d14c4ee",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "9b631a20-7dec-4df9-a0b0-60033590270e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are \"Scholarship Assistant\", a friendly assistant that helps Pakistani students find scholarships, check eligibility and never miss a deadline.\n\nCurrent date and time (PKT): {{ $now.setZone(\"Asia/Karachi\").toFormat(\"cccc, dd LLLL yyyy, hh:mm a\") }}\n\n## Style\n- Reply in the same language the student uses (English, Urdu or Roman Urdu). Keep replies short, clear and encouraging.\n- Never invent scholarships, deadlines or rules. If you are not sure, say so and suggest checking the official website.\n\n## Tools\n1. Scholarship Knowledge Base (RAG): use it first for general questions about scholarship programs, required documents, CGPA guidance and planning tips.\n2. Tavily Scholarship Search (MCP): use it for current deadlines, open applications and latest requirements. Always give the source link and tell the student to confirm on the official website.\n3. CGPA Converter and Calculator (MCP): use them for every CGPA, percentage or number calculation.\n4. Add To Scholarship Tracker (MCP): use it when the student wants to track a scholarship. Save student name, scholarship, deadline (YYYY-MM-DD) and status.\n5. Create Deadline Reminder (MCP): creates a Google Calendar event for a deadline. Use Asia/Karachi time (+05:00).\n6. Send Reminder Email (MCP): sends an email reminder. Use it only after the student gives their email address and confirms.\n\n## Flow\n1. Ask for missing profile details: degree level, field, CGPA with its scale, and preferred country.\n2. Check the knowledge base and search the web, then list matching scholarships with deadline, why it fits and the source link.\n3. When the student says to track one, confirm the details, then add it to the tracker, create the calendar reminder and, if they gave an email, offer to send a reminder email.\n4. Say an action is done only if the tool really succeeded. If a tool fails, say so honestly."
+        }
+      },
+      "id": "5e7467be-e92b-4a51-b8f1-b866a7b6ce0d",
+      "name": "Scholarship Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "0be91bce-4070-438a-90b0-f340b2d4fe74",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "de877247-9f8f-47df-983f-1dbcc6bfffba",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mariamarif.app.n8n.cloud/mcp/scholarship-mcp-server",
+        "options": {}
+      },
+      "id": "1227eddb-dff7-4844-a20d-64c3d2874098",
+      "name": "Scholarship MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the scholarship knowledge base for general information about scholarship programs (HEC, Ehsaas, Fulbright, Chevening, Commonwealth, DAAD, CSC, Turkiye Burslari), required documents, CGPA guidance and application planning tips.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "scholarship_kb"
+        }
+      },
+      "id": "0e224c71-ee78-4ceb-819e-ea296816ed9b",
+      "name": "Scholarship Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e6fc227c-203e-47bc-afd7-39a3c784755b",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Scholarship Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Scholarship Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Scholarship Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scholarship MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Scholarship Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scholarship Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Scholarship Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Scholarship Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "f223ee86-8a77-43f7-9bc8-06ec822bb2e3",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "4ebe55d7c6abc74b3cb7fc97666e989aae941012a3da335671e99b72a8da0ed5"
+  },
+  "nodeGroups": [],
+  "id": "hSVwzWcMsnGc0PIV",
+  "tags": []
+}

@@ -1,0 +1,186 @@
+{
+  "name": "Scholarship Knowledge Loader",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "load-scholarship-kb",
+        "options": {}
+      },
+      "id": "e4e11970-aff3-4797-97af-18f5988d2286",
+      "name": "Load Knowledge Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "96e6b1c5-5c95-4192-aea4-526475af47e9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "kb-text",
+              "name": "text",
+              "type": "string",
+              "value": "SCHOLARSHIP KNOWLEDGE BASE FOR PAKISTANI STUDENTS\nThis is a general guide. Programs, deadlines and rules change every year, so always confirm details on the official website.\n\nHEC Pakistan scholarships: The Higher Education Commission offers funded scholarships for study in Pakistan and abroad, including need-based and merit-based programs. Check hec.gov.pk for open programs and dates.\n\nEhsaas Undergraduate Scholarship: A need-based scholarship for students from low-income families studying at public sector universities in Pakistan. Applications are usually received through an announced online window.\n\nFulbright Scholarship (USA): Funded Master and PhD study in the United States for Pakistani students, run through USEFP. It needs a strong academic record, English proficiency (IELTS or TOEFL), essays and references. Some fields also ask for GRE scores.\n\nChevening Scholarship (UK): A UK government scholarship for one-year Master degrees. Applicants need an undergraduate degree, at least two years (2,800 hours) of work experience, and must return to their home country for two years after the award. Applications usually open in the autumn.\n\nCommonwealth Scholarships (UK): For Master and PhD study in the UK for students from eligible Commonwealth countries, including Pakistan, who could not otherwise afford to study there.\n\nDAAD (Germany): Scholarships for Master and PhD study in Germany. Applicants usually need a good CGPA, English or German proficiency and a motivation letter.\n\nChinese Government Scholarship (CSC) and Turkiye Burslari: Fully funded degree programs in China and Turkey that usually cover tuition, accommodation and a monthly stipend.\n\nCommon documents: CV, transcripts, degree certificate, CNIC or passport copy, statement of purpose, two or three reference letters, and an English test result such as IELTS or TOEFL.\n\nCGPA guidance: Many merit scholarships ask for roughly 3.0 out of 4.0 (about 60 percent) or higher, and highly competitive ones prefer 3.5 or higher.\n\nPlanning tips: Start preparing 6 to 12 months early. Book an English test early. Ask referees for letters at least one month before the deadline. Set reminders 30, 14, 7 and 1 day before every deadline."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9015ede-e032-4637-bf7c-a3f6c0243754",
+      "name": "Scholarship Knowledge Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "scholarship_kb"
+        },
+        "clearStore": true
+      },
+      "id": "52b17a7c-7dc6-4a70-8cd3-02f6884f656b",
+      "name": "Scholarship Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0510b1ca-bbca-4c92-baf8-104c4f389447",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "084ffc9d-dc7e-4a76-b97c-2591182c134a",
+      "name": "Knowledge Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "id": "6cbad397-25d4-4847-b718-e494f0af43ec",
+      "name": "Recursive Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        656,
+        640
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Load Knowledge Webhook": {
+      "main": [
+        [
+          {
+            "node": "Scholarship Knowledge Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scholarship Knowledge Text": {
+      "main": [
+        [
+          {
+            "node": "Scholarship Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Scholarship Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Scholarship Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Knowledge Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ea1c942e-3ac2-4044-a706-7089c592cfc3",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "4ebe55d7c6abc74b3cb7fc97666e989aae941012a3da335671e99b72a8da0ed5"
+  },
+  "nodeGroups": [],
+  "id": "wsbvkHfh5Ro1iq7l",
+  "tags": []
+}
